@@ -1,0 +1,16 @@
+<view class="page admin-page safe-bottom">
+  <view class="title">运营订单</view>
+  <view class="subtitle">仅限配置的运营账号。邮件发单和人工处理都在此留痕。</view>
+  <view wx:if="{{loading}}" class="muted">正在加载…</view>
+  <block wx:else>
+    <view wx:for="{{orders}}" wx:key="_id" class="card admin-order" bindtap="updateStatus" data-id="{{item._id}}">
+      <view class="admin-top">
+        <text>{{item.order_no}}</text>
+        <text>{{item.status}}</text>
+      </view>
+      <view>{{item.shipping_address.userName}} · {{item.shipping_address.telNumber}}</view>
+      <view class="admin-address">{{item.shipping_address.provinceName}}{{item.shipping_address.cityName}}{{item.shipping_address.detailInfo}}</view>
+      <view class="admin-tip">点按更新履约状态</view>
+    </view>
+  </block>
+</view>

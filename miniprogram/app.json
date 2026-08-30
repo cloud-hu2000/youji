@@ -1,0 +1,38 @@
+{
+  "pages": [
+    "pages/home/index",
+    "pages/create/index",
+    "pages/style-selector/index",
+    "pages/batch-results/index",
+    "pages/preview/index",
+    "pages/pricing/index",
+    "pages/checkout/index",
+    "pages/orders/index",
+    "pages/postcard-selection/index",
+    "pages/admin-orders/index",
+    "pages/privacy/index",
+    "pages/terms/index",
+    "pages/history/index",
+    "pages/profile/index"
+  ],
+  "window": {
+    "navigationBarTitleText": "写真",
+    "navigationBarBackgroundColor": "#FFF9F2",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#FFF9F2",
+    "backgroundTextStyle": "light"
+  },
+  "tabBar": {
+    "color": "#897E74",
+    "selectedColor": "#1F4D45",
+    "backgroundColor": "#FFFDF9",
+    "borderStyle": "white",
+    "list": [
+      { "pagePath": "pages/home/index", "text": "首页" },
+      { "pagePath": "pages/create/index", "text": "创作" },
+      { "pagePath": "pages/history/index", "text": "我的作品" },
+      { "pagePath": "pages/profile/index", "text": "我的" }
+    ]
+  },
+  "sitemapLocation": "sitemap.json"
+}

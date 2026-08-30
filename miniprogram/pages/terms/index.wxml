@@ -1,0 +1,11 @@
+<scroll-view class="legal-page" scroll-y="true">
+  <view class="legal-title">拾光画廊用户服务协议</view>
+  <view class="legal-date">生效日期：小程序正式上线之日</view>
+  <view class="legal-section"><view class="legal-heading">1. 服务内容</view><view>杭州余杭结云网络工作室（个体工商户）通过“拾光画廊”提供照片 AI 风格化预览、定制明信片下单及与已付款实体订单绑定的高清图交付服务。免费提供的是不可下载的低清水印预览；付费购买的是实体明信片及对应高清无水印图。</view></view>
+  <view class="legal-section"><view class="legal-heading">2. 创作额度与内容</view><view>每个完成微信登录和手机号绑定的账号，首版可获得总计 2 次成功免费生成额度。技术失败或服务商审核拒绝不扣减额度。请确保你对上传照片拥有必要权利，不上传违法、侵权、危害未成年人或侵犯他人隐私的内容。</view></view>
+  <view class="legal-section"><view class="legal-heading">3. 商品与价格</view><view>高清电子作品套餐售价 ¥19.90，包含首个作品全部高清下载与 10 张新照片创作机会，每张新照片最多成功生成 2 次。实体纪念套装总价 ¥31.90，包含上述首图高清权益、9 张新照片创作机会及 10 张 10 × 15cm 不同图案的明信片（首图加 9 张新照片中各选一张，背面空白），包邮。支付金额、商品规格和订单状态以服务端创建的订单为准。未经支付，不提供高清图下载或实体履约。</view></view>
+  <view class="legal-section"><view class="legal-heading">4. 履约、售后与退款</view><view>付款成功后，运营人员会以邮件或人工方式安排供应商履约。地址错误、供应商处理异常、质量问题、退款及补发均由人工处理；请通过 19936075762 或 cloudhu2000@gmail.com 联系我们，并提供订单号。因照片内容、生成效果的主观偏好产生的争议，我们会结合订单实际情况处理。</view></view>
+  <view class="legal-section"><view class="legal-heading">5. 知识产权</view><view>你保留上传照片中你依法享有的权利。已付款订单对应的生成图可供你个人收藏和随实体商品使用；不得将生成图用于违法、侵权或误导性用途。你授权我们仅为提供、维护和履约本服务而处理相关图片，不授权用于宣传或模型训练。</view></view>
+  <view class="legal-section"><view class="legal-heading">6. 服务变更</view><view>生成服务依赖第三方模型和网络服务，可能出现延迟、失败或内容拦截。我们会合理维护服务，但不保证每次生成都符合你的主观预期。法律法规允许的范围内，我们可更新本协议并在小程序中提示。</view></view>
+  <view class="legal-section"><view class="legal-heading">7. 争议与联系</view><view>本协议适用中华人民共和国法律。发生争议时，双方应先协商解决；协商不成的，按有管辖权的人民法院处理。联系方式：19936075762，cloudhu2000@gmail.com。</view></view>
+</scroll-view>

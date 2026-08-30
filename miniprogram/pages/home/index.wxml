@@ -1,0 +1,37 @@
+<view class="page safe-bottom home-page">
+  <view class="home-nav">
+    <view class="brand-copy">
+      <view class="brand-name">拾光画廊</view>
+    </view>
+    <view class="nav-avatar">内测</view>
+  </view>
+
+  <view class="hero-card">
+    <image class="hero-background" src="/assets/home/travel-journal.png" mode="aspectFill" />
+    <view class="hero-overlay"></view>
+    <view class="hero-copy">
+      <view class="hero-title">让每一张照片<br/>都有另一种光</view>
+      <view class="hero-text">上传一张日常照片，用你喜欢的风格重新描绘它。</view>
+      <view class="hero-action" bindtap="goCreate">上传图片 <text>→</text></view>
+    </view>
+  </view>
+
+  <view class="portfolio-section">
+    <view class="section-head portfolio-head">
+      <view>
+        <view class="home-section-title">作品集</view>
+        <view class="portfolio-subtitle">每一张照片，都有新的可能</view>
+      </view>
+    </view>
+    <view class="portfolio-wall">
+      <view wx:for="{{portfolioRows}}" wx:for-item="row" wx:key="direction" class="portfolio-row">
+        <view class="portfolio-track {{row.direction}}">
+          <view wx:for="{{row.items}}" wx:for-item="artwork" wx:key="index" class="portfolio-card">
+            <image src="{{artwork.src}}" mode="aspectFit" />
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+</view>

@@ -1,0 +1,16 @@
+<view class="selector-page safe-bottom">
+  <view class="selector-header"><view class="title">选择画风</view><view class="subtitle">{{isRegeneration ? '选择后将直接为这张照片生成一张新作品。' : (applyToAllByDefault ? '选择后将应用到本次全部照片。' : '选择后可只应用于当前照片，或一次应用到全部照片。')}}</view></view>
+  <scroll-view class="category-scroll" scroll-x="true" enable-flex="true">
+    <view class="category-list"><view wx:for="{{categories}}" wx:key="*this" class="category {{activeCategory === item ? 'active' : ''}}" bindtap="selectCategory" data-category="{{item}}">{{item}}</view></view>
+  </scroll-view>
+  <view wx:if="{{loading}}" class="muted loading">正在加载画风…</view>
+  <view wx:else class="style-grid">
+    <view wx:for="{{visibleStyles}}" wx:key="styleId" class="style-card {{selectedStyleId === item.styleId ? 'selected' : ''}}" bindtap="selectStyle" data-id="{{item.styleId}}">
+      <image wx:if="{{item.styleCover}}" class="style-cover" src="{{item.styleCover}}" mode="aspectFill" />
+      <view wx:else class="style-fallback"><view class="style-glow"></view><view class="style-hill"></view><view class="style-star">✦</view></view>
+      <view class="style-name">{{item.styleName}}</view>
+      <view wx:if="{{selectedStyleId === item.styleId}}" class="selected-check">✓</view>
+    </view>
+  </view>
+  <view class="selector-actions safe-bottom"><button wx:if="{{!isRegeneration && !applyToAllByDefault}}" class="apply-all" bindtap="applyToAll">应用到所有图片</button><button class="confirm-style" loading="{{submitting}}" disabled="{{submitting}}" bindtap="applyCurrent">{{isRegeneration ? '确认选择并生成' : '确认选择'}}</button></view>
+</view>

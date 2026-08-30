@@ -1,0 +1,28 @@
+# Dependencies and build output
+node_modules/
+miniprogram_npm/
+dist/
+coverage/
+
+# WeChat / cloud development local state
+.cloudbase/
+.cloudfunction/
+*.devtools.json
+
+# Local credentials and environment overrides
+miniprogram/config/env.local.js
+cloudfunctions/**/.env
+cloudfunctions/**/node_modules/
+*.pem
+*.key
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Temporary document/rendering artifacts
+.tmp-*/
+*.pdf
+

@@ -1,0 +1,7 @@
+.preview-shell { position: relative; display: flex; align-items: center; justify-content: center; height: 680rpx; margin-top: 28rpx; overflow: hidden; border-radius: 28rpx; background: #e4ddd4; }
+.preview-shell image { width: 100%; height: 100%; }
+.product-mock { position: relative; display: flex; justify-content: center; align-items: center; box-sizing: border-box; width: 100%; height: 430rpx; margin-top: 28rpx; background: #d6c7b6; }
+.product-mock image { object-fit: cover; }
+.product-mock.postcard { padding: 32rpx; }
+.product-mock.postcard image { width: 84%; height: 78%; border: 18rpx solid #fff7e9; }
+.product-description { margin-top: 22rpx; color: #7c6d61; font-size: 23rpx; line-height: 1.6; }
