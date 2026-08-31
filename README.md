@@ -9,8 +9,8 @@
 生产接入必须完成：
 
 1. 配置微信云开发环境 ID；
-2. 部署 `api`、`kieCallback`、`cleanupExpired` 与 `sendFulfillmentEmail` 云函数；
-3. 为云函数配置 Kie.ai、Gmail、供应商邮箱和运营 openid 白名单等环境变量；
+2. 部署 `api`、`cleanupExpired` 与 `sendFulfillmentEmail` 云函数；
+3. 为云函数配置阿里云百炼、Gmail、供应商邮箱和运营 openid 白名单等环境变量；
 4. 补齐微信支付商户资料与支付回调后，才可在生产环境开放支付与高清解锁。
 
 ## 本地运行

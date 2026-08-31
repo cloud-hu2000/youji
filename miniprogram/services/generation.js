@@ -139,7 +139,9 @@ async function deleteArtwork(artworkId) {
 }
 
 async function createOrder({ artworkId, productId, address }) {
-  const amount = productId === 'digital_batch_10' ? 1990 : 3190;
+  const amounts = { hd_download_pair: 199, digital_batch_10: 1990, postcard_batch_9: 3190 };
+  const amount = amounts[productId];
+  if (!amount) throw new Error('该套餐暂不可购买');
   if (!cloudEnabled()) return { orderId: `demo-order-${Date.now()}`, orderNo: 'DEMO', amount, paymentConfigured: false, isDemo: true };
   return callApi('createOrder', { artworkId, productId, address });
 }

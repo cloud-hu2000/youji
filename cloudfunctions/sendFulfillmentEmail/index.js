@@ -41,7 +41,7 @@ exports.main = async (event) => {
   const artworks = await Promise.all(artworkIds.map((id) => db.collection('artworks').doc(id).get()));
   const files = await Promise.all(artworks.map(async (artwork, index) => {
     const downloaded = await cloud.downloadFile({ fileID: artwork.data.hd_file_id });
-    return { filename: `${String(index + 1).padStart(2, '0')}-${order.data.order_no}.jpg`, content: downloaded.fileContent };
+    return { filename: `${String(index + 1).padStart(2, '0')}-${order.data.order_no}.png`, content: downloaded.fileContent };
   }));
   const zip = await makeZip(files);
   const transporter = nodemailer.createTransport({

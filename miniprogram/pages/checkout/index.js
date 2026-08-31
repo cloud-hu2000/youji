@@ -10,6 +10,7 @@ Page({
       return;
     }
     const plans = {
+      hd_download_pair: { productId: 'hd_download_pair', name: '本次双图 2K 高清下载', price: '1.99', amount: 199, needsAddress: false, description: '本次同一照片的两次生成结果，2K 高清无水印下载' },
       digital_batch_10: { productId: 'digital_batch_10', name: '高清电子作品套餐', price: '19.90', amount: 1990, needsAddress: false },
       postcard_batch_9: { productId: 'postcard_batch_9', name: '实体纪念套装', price: '31.90', amount: 3190, needsAddress: true }
     };

@@ -3,17 +3,18 @@
 ## 环境与权限
 
 1. 在微信开发者工具开通 CloudBase 环境，并把环境 ID 写入本机 `miniprogram/config/env.local.js`。
-2. 部署 `api`、`kieCallback`、`cleanupExpired`、`sendFulfillmentEmail` 四个云函数；执行各函数目录内的 `npm install` 后再上传依赖。
-3. 为 `kieCallback` 配置 HTTP 访问并获取 HTTPS 地址，将其填入 `KIE_CALLBACK_URL`。此地址是 Kie.ai 任务回调地址，不应经过小程序客户端。
+2. 部署 `api`、`cleanupExpired`、`sendFulfillmentEmail` 三个云函数；执行各函数目录内的 `npm install` 后再上传依赖。
+3. 百炼采用由 `api` 云函数轮询的异步任务，无需配置公网 HTTP 回调。
 4. 为 `cleanupExpired` 配置每日一次定时触发。
-5. 数据库集合：`users`、`uploads`、`generation_jobs`、`artworks`、`orders`、`styles`。客户端不可直接写订单、权益、配额和高清文件；这些操作只能通过云函数。
+5. 数据库集合：`users`、`uploads`、`generation_jobs`、`artworks`、`orders`、`entitlements`、`styles`。客户端不可直接写订单、权益、配额和高清文件；这些操作只能通过云函数。
 
 ## 云函数环境变量
 
 | 变量 | 使用位置 | 说明 |
 | --- | --- | --- |
-| `KIE_API_KEY` | `api`、`kieCallback` | Kie.ai Bearer Token |
-| `KIE_CALLBACK_URL` | `api` | `kieCallback` 的公网 HTTPS 地址 |
+| `DASHSCOPE_API_KEY` | `api` | 阿里云百炼 API Key（须与业务空间地域一致） |
+| `DASHSCOPE_API_BASE_URL` | `api` | 百炼业务空间 API 根地址，例如 `https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1` |
+| `WANX_GENERATION_COST` | `api` | 可选：单次生成的内部成本记账金额；不填按 `0` 记录 |
 | `ADMIN_OPENIDS` | `api`、`sendFulfillmentEmail` | 逗号分隔的运营 openid 白名单 |
 | `GMAIL_USER` | `sendFulfillmentEmail` | 默认为 `cloudhu2000@gmail.com` |
 | `GMAIL_APP_PASSWORD` | `sendFulfillmentEmail` | Gmail 应用专用密码，不能使用账号登录密码 |
@@ -25,7 +26,7 @@
 
 `styles` 可在 CloudBase 控制台维护。字段包括 `styleId`、`styleName`、`styleCover`、`category`、`prompt`、`enabled`。`prompt` 只存放在服务端集合，接口仅返回 ID、名称、封面和分类。
 
-首版固定 2K。小程序根据原图方向仅提交 `3:4`（竖图）或 `4:3`（横图）；云函数会再次校验。
+首版固定 2K。小程序根据原图方向仅提交 `3:4`（竖图）或 `4:3`（横图）；云函数会再次校验。万相会按输入图片的原始宽高比输出 2K 图片。
 
 ## 微信支付接入点
 
@@ -38,7 +39,7 @@
 
 ## 上线前验收
 
-- 测试手机号绑定、两次成功额度、失败不扣次、回调重复投递幂等。
+- 测试手机号绑定、两次成功额度、失败不扣次、重复状态查询幂等。
 - 验证未付款用户只能获得水印预览；付款回调后才有高清临时链接。
 - 用测试订单检查 ZIP 内容、邮件收件人和地址字段；附件超过邮件限制时应转人工履约，不能自动重发。
 - 验证图片 30 天清理与用户删除请求流程。

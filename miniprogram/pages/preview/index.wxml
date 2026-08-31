@@ -1,17 +1,9 @@
 <view class="page" wx:if="{{artwork}}">
   <view class="title">{{artwork.styleName}}</view>
-  <view class="subtitle">这是带水印的低清预览；下单后可获得 10 张明信片与高清无水印图。</view>
+  <view class="subtitle">这是带水印的低清预览；下单后可下载高清无水印图，也可选择实体明信片。</view>
 
   <view class="preview-shell">
     <image src="{{artwork.previewUrl}}" mode="aspectFit" />
-  </view>
-
-  <view class="card">
-    <view class="section-title">10 张定制明信片 · 10×15cm</view>
-    <view class="product-mock postcard">
-      <image src="{{artwork.previewUrl}}" mode="aspectFill" />
-    </view>
-    <view class="product-description">含运费 · 付款后解锁此图高清无水印文件（有效期 30 天）</view>
   </view>
 
   <button wx:if="{{artwork.hdUrl}}" class="primary-button" bindtap="saveHdImage">保存高清无水印图</button>

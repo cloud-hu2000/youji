@@ -23,7 +23,8 @@ Page({
     maxImages: 1,
     configuredCount: 0,
     allGenerated: false,
-    thumbnailPreviewPath: ''
+    thumbnailPreviewPath: '',
+    previewingResult: null
   },
 
   async onLoad(options) {
@@ -135,6 +136,7 @@ Page({
           return;
         }
         const image = canvas.createImage();
+        let retriedWithLocalPath = false;
         image.onload = () => {
           const maxSide = 240;
           const scale = Math.min(maxSide / image.width, maxSide / image.height, 1);
@@ -157,7 +159,19 @@ Page({
             fail: () => resolve('')
           });
         };
-        image.onerror = () => resolve('');
+        image.onerror = () => {
+          if (retriedWithLocalPath) {
+            resolve('');
+            return;
+          }
+          // 云存储临时链接在部分基础库中不能被 Canvas 直接读取，转为本地临时路径后重试。
+          retriedWithLocalPath = true;
+          wx.getImageInfo({
+            src: sourcePath,
+            success: ({ path }) => { image.src = path; },
+            fail: () => resolve('')
+          });
+        };
         image.src = sourcePath;
       });
     });
@@ -226,8 +240,10 @@ Page({
       this.updateImage(id, { status: 'generating', errorMessage: '' });
       try {
         const artwork = await createArtwork({ source, style, paidOrderId: this.data.paidOrderId });
+        const thumbnailPath = await this.createThumbnail(artwork.previewUrl);
         const record = {
           ...artwork,
+          thumbnailPath,
           sourceUrl: source.tempFilePath,
           sourceImageId: source.id,
           styleId: style.styleId,
@@ -254,11 +270,32 @@ Page({
     this.commitImages(images);
   },
 
+  previewGenerationThumbnail(event) {
+    const { id, key } = event.currentTarget.dataset;
+    const image = this.data.images.find((item) => item.id === id);
+    const artwork = image && (image.results || []).find((item) => item.generationKey === key);
+    if (!artwork) return;
+    const generationNumber = (image.results || []).findIndex((item) => item.generationKey === key) + 1;
+    this.setData({
+      previewingResult: {
+        ...artwork,
+        sourceImageId: id,
+        thumbnailPath: artwork.thumbnailPath || artwork.previewUrl,
+        generationNumber
+      }
+    });
+  },
+
+  closeGenerationThumbnail() {
+    this.setData({ previewingResult: null });
+  },
+
   openGenerationResult(event) {
     const { id, key } = event.currentTarget.dataset;
     const image = this.data.images.find((item) => item.id === id);
     const artwork = image && (image.results || []).find((item) => item.generationKey === key);
     if (!artwork) return;
+    this.closeGenerationThumbnail();
     getApp().globalData.lastArtwork = artwork;
     wx.navigateTo({ url: '/pages/preview/index' });
   },

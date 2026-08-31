@@ -1,5 +1,6 @@
 const cloud = require('wx-server-sdk');
 const https = require('https');
+const Jimp = require('jimp');
 
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 const db = cloud.database();
@@ -10,11 +11,12 @@ const TRIAL_QUOTA = 2;
 const EXPIRE_DAYS = 30;
 const PAID_BATCH_SUCCESSES_PER_IMAGE = 2;
 const PRODUCTS = {
+  // 仅解锁当前原图的两次生成结果，不创建后续照片创作权益。
+  hd_download_pair: { amount: 199, name: '本次双图 2K 高清下载', needsAddress: false, fulfillmentMode: 'none', paidBatchImageQuota: 0 },
   digital_batch_10: { amount: 1990, name: '高清电子作品套餐', needsAddress: false, fulfillmentMode: 'none', paidBatchImageQuota: 10 },
   postcard_batch_9: { amount: 3190, name: '实体纪念套装', needsAddress: true, fulfillmentMode: 'manual_or_email', paidBatchImageQuota: 9 }
 };
-const KIE_CREATE_URL = 'https://api.kie.ai/api/v1/jobs/createTask';
-const KIE_DETAIL_URL = 'https://api.kie.ai/api/v1/jobs/recordInfo';
+const WANX_MODEL = 'wan2.7-image';
 
 // 提示词仅在受控服务端保存。上线后可在 styles 集合中维护同名字段覆盖这些默认值。
 const DEFAULT_STYLES = [
@@ -48,7 +50,7 @@ function requestJson(url, { method = 'GET', headers = {}, body } = {}) {
       res.on('end', () => {
         let data;
         try { data = JSON.parse(output || '{}'); } catch (error) { return reject(businessError('UPSTREAM_INVALID_RESPONSE', '生成服务返回异常')); }
-        if (res.statusCode < 200 || res.statusCode >= 300) return reject(businessError('UPSTREAM_REQUEST_FAILED', data.msg || '生成服务请求失败'));
+        if (res.statusCode < 200 || res.statusCode >= 300) return reject(businessError('UPSTREAM_REQUEST_FAILED', data.msg || data.message || '生成服务请求失败'));
         resolve(data);
       });
     });
@@ -61,6 +63,24 @@ function requestJson(url, { method = 'GET', headers = {}, body } = {}) {
 function getConfig(name) {
   // 云函数环境变量由控制台设置，永不下发到小程序。
   return process.env[name] || '';
+}
+
+function dashScopeBaseUrl() {
+  return getConfig('DASHSCOPE_API_BASE_URL').replace(/\/$/, '');
+}
+
+function wanxGenerationUrl() {
+  const baseUrl = dashScopeBaseUrl();
+  return baseUrl ? `${baseUrl}/services/aigc/image-generation/generation` : '';
+}
+
+function wanxTaskUrl(taskId) {
+  const baseUrl = dashScopeBaseUrl();
+  return baseUrl ? `${baseUrl}/tasks/${encodeURIComponent(taskId)}` : '';
+}
+
+function wanxHeaders() {
+  return { Authorization: `Bearer ${getConfig('DASHSCOPE_API_KEY')}` };
 }
 
 function isAdmin(openid) {
@@ -113,6 +133,7 @@ async function getPaidEntitlement(openid, orderId) {
 
 async function getPaidBatch(openid, orderId) {
   const { order, entitlement } = await getPaidEntitlement(openid, orderId);
+  if (!order.paid_batch_image_quota) throw businessError('PAID_BATCH_REQUIRED', '该订单不含后续照片创作权益');
   const uploads = await db.collection('uploads').where({ owner_openid: openid, paid_order_id: orderId }).count();
   return {
     orderId,
@@ -127,9 +148,9 @@ async function registerUpload(openid, fileId, paidOrderId) {
   if (!fileId || typeof fileId !== 'string') throw businessError('INVALID_UPLOAD', '请选择有效图片');
   await ensureUser(openid);
   if (paidOrderId) {
-    await getPaidEntitlement(openid, paidOrderId);
+    const { entitlement } = await getPaidEntitlement(openid, paidOrderId);
     const slotCount = await db.collection('uploads').where({ owner_openid: openid, paid_order_id: paidOrderId }).count();
-    if (slotCount.total >= entitlement.data[0].image_quota) throw businessError('PAID_BATCH_FULL', '这批套餐照片已全部上传');
+    if (slotCount.total >= entitlement.image_quota) throw businessError('PAID_BATCH_FULL', '这批套餐照片已全部上传');
   }
   const record = {
     owner_openid: openid,
@@ -144,6 +165,80 @@ async function registerUpload(openid, fileId, paidOrderId) {
   };
   const result = await db.collection('uploads').add({ data: record });
   return { uploadId: result._id, expiresAt: record.expires_at };
+}
+
+function providerMessage(response, fallback) {
+  return response && (response.message || response.msg || (response.error && response.error.message)) || fallback;
+}
+
+function download(url) {
+  return new Promise((resolve, reject) => {
+    https.get(url, (res) => {
+      if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) return resolve(download(res.headers.location));
+      if (res.statusCode !== 200) return reject(new Error('无法下载生成图片'));
+      const chunks = [];
+      res.on('data', (chunk) => chunks.push(chunk));
+      res.on('end', () => resolve(Buffer.concat(chunks)));
+    }).on('error', reject);
+  });
+}
+
+async function watermarkPreview(buffer) {
+  const image = await Jimp.read(buffer);
+  image.scaleToFit(900, 900).quality(80);
+  const font = await Jimp.loadFont(Jimp.FONT_SANS_32_WHITE);
+  const text = '拾光画廊 · 预览';
+  const x = Math.max(20, image.bitmap.width - Jimp.measureText(font, text) - 24);
+  const y = Math.max(20, image.bitmap.height - 58);
+  image.print(font, x + 2, y + 2, { text, alignmentX: Jimp.HORIZONTAL_ALIGN_RIGHT }, image.bitmap.width - x - 4, 40);
+  image.print(font, x, y, { text, alignmentX: Jimp.HORIZONTAL_ALIGN_RIGHT }, image.bitmap.width - x - 4, 40);
+  return image.getBufferAsync(Jimp.MIME_JPEG);
+}
+
+async function markGenerationFailed(job, message) {
+  await db.runTransaction(async (transaction) => {
+    const latest = await transaction.collection('generation_jobs').doc(job._id).get();
+    if (latest.data.quota_released) return;
+    if (job.quota_source === 'paid') {
+      await transaction.collection('uploads').doc(job.upload_id).update({ data: { paid_reserved_generation_count: _.inc(-1), updated_at: now() } });
+    } else {
+      const users = await transaction.collection('users').where({ openid: job.owner_openid }).limit(1).get();
+      if (users.data.length) await transaction.collection('users').doc(users.data[0]._id).update({ data: { trial_reserved_count: _.inc(-1), updated_at: now() } });
+    }
+    await transaction.collection('generation_jobs').doc(job._id).update({ data: { status: 'failed', quota_released: true, error_code: 'GENERATION_FAILED', error_message: message || '生成服务未能完成任务', updated_at: now() } });
+  });
+}
+
+async function markGenerationSucceeded(job, outputUrl) {
+  const original = await download(outputUrl);
+  const preview = await watermarkPreview(original);
+  const filePrefix = `artworks/${job.owner_openid}/${job._id}`;
+  const [hd, low] = await Promise.all([
+    cloud.uploadFile({ cloudPath: `${filePrefix}/hd.png`, fileContent: original }),
+    cloud.uploadFile({ cloudPath: `${filePrefix}/preview.jpg`, fileContent: preview })
+  ]);
+  const created = await db.collection('artworks').add({ data: {
+    owner_openid: job.owner_openid,
+    upload_id: job.upload_id,
+    style_id: job.style_id,
+    style_name: job.style_name || '',
+    watermarked_preview_file_id: low.fileID,
+    hd_file_id: hd.fileID,
+    hd_unlock_status: job.quota_source === 'paid' ? 'unlocked' : 'locked',
+    expires_at: expireAt(),
+    created_at: now()
+  } });
+  await db.runTransaction(async (transaction) => {
+    const latest = await transaction.collection('generation_jobs').doc(job._id).get();
+    if (latest.data.quota_released) return;
+    if (job.quota_source === 'paid') {
+      await transaction.collection('uploads').doc(job.upload_id).update({ data: { paid_reserved_generation_count: _.inc(-1), paid_success_generation_count: _.inc(1), updated_at: now() } });
+    } else {
+      const users = await transaction.collection('users').where({ openid: job.owner_openid }).limit(1).get();
+      if (users.data.length) await transaction.collection('users').doc(users.data[0]._id).update({ data: { trial_reserved_count: _.inc(-1), trial_success_count: _.inc(1), updated_at: now() } });
+    }
+    await transaction.collection('generation_jobs').doc(job._id).update({ data: { status: 'success', quota_released: true, artwork_id: created._id, updated_at: now() } });
+  });
 }
 
 async function reserveTrial(userId) {
@@ -215,8 +310,8 @@ async function createArtwork(openid, { uploadId, styleId, idempotencyKey, aspect
     const temp = await cloud.getTempFileURL({ fileList: [upload.data.file_id] });
     const sourceUrl = temp.fileList && temp.fileList[0] && temp.fileList[0].tempFileURL;
     if (!sourceUrl) throw businessError('UPLOAD_URL_FAILED', '图片暂不可读取，请重新上传');
-    const callbackUrl = getConfig('KIE_CALLBACK_URL');
-    if (!getConfig('KIE_API_KEY') || !callbackUrl) throw businessError('GENERATION_NOT_CONFIGURED', '生成服务尚未配置，请联系运营人员');
+    const generationUrl = wanxGenerationUrl();
+    if (!getConfig('DASHSCOPE_API_KEY') || !generationUrl) throw businessError('GENERATION_NOT_CONFIGURED', '百炼图像生成服务尚未配置，请联系运营人员');
     const jobRecord = {
       owner_openid: openid,
       upload_id: uploadId,
@@ -224,7 +319,7 @@ async function createArtwork(openid, { uploadId, styleId, idempotencyKey, aspect
       style_name: style.styleName || style.style_name || '',
       idempotency_key: idempotencyKey,
       quota_source: quotaSource,
-      generation_cost: 0.40,
+      generation_cost: Number(getConfig('WANX_GENERATION_COST') || 0),
       product_context_id: paidOrderId || 'postcard-10',
       aspect_ratio: aspectRatio,
       status: 'submitting',
@@ -235,18 +330,23 @@ async function createArtwork(openid, { uploadId, styleId, idempotencyKey, aspect
     };
     const created = await db.collection('generation_jobs').add({ data: jobRecord });
     jobId = created._id;
-    const result = await requestJson(KIE_CREATE_URL, {
+    const result = await requestJson(generationUrl, {
       method: 'POST',
-      headers: { Authorization: `Bearer ${getConfig('KIE_API_KEY')}`, 'Content-Type': 'application/json' },
+      headers: { ...wanxHeaders(), 'Content-Type': 'application/json', 'X-DashScope-Async': 'enable' },
       body: {
-        model: 'gpt-image-2-image-to-image',
-        callBackUrl: callbackUrl,
-        input: { prompt: style.prompt, input_urls: [sourceUrl], aspect_ratio: aspectRatio, resolution: '2K' }
+        model: WANX_MODEL,
+        input: {
+          messages: [{
+            role: 'user',
+            content: [{ image: sourceUrl }, { text: style.prompt }]
+          }]
+        },
+        parameters: { size: '2K', n: 1, watermark: false }
       }
     });
-    const taskId = result.data && result.data.taskId;
-    if (!taskId) throw businessError('UPSTREAM_INVALID_RESPONSE', '生成任务创建失败');
-    await db.collection('generation_jobs').doc(jobId).update({ data: { status: 'generating', kie_task_id: taskId, updated_at: now() } });
+    const taskId = result.output && result.output.task_id;
+    if (!taskId) throw businessError('UPSTREAM_INVALID_RESPONSE', providerMessage(result, '百炼生成任务创建失败'));
+    await db.collection('generation_jobs').doc(jobId).update({ data: { status: 'generating', bailian_task_id: taskId, bailian_model: WANX_MODEL, updated_at: now() } });
     return { jobId, status: 'generating' };
   } catch (error) {
     if (jobId) await db.collection('generation_jobs').doc(jobId).update({ data: { status: 'failed', error_code: error.code || 'GENERATION_FAILED', error_message: error.message, updated_at: now() } });
@@ -269,6 +369,33 @@ async function getGenerationStatus(openid, jobId) {
     return { jobId, status: 'success', artworkId: artwork.data._id, previewUrl: preview.fileList[0].tempFileURL, remainingGenerations: Math.max(0, TRIAL_QUOTA - 1) };
   }
   if (record.status === 'failed') return { jobId, status: 'failed', errorCode: record.error_code, message: record.error_message || '生成失败，请重试' };
+  if (record.bailian_task_id) {
+    const detail = await requestJson(wanxTaskUrl(record.bailian_task_id), { headers: wanxHeaders() });
+    if (detail.code) {
+      await markGenerationFailed(record, providerMessage(detail, '百炼任务查询失败'));
+      return { jobId, status: 'failed', errorCode: 'GENERATION_FAILED', message: providerMessage(detail, '生成失败，请重试') };
+    }
+    const output = detail.output || {};
+    if (output.task_status === 'SUCCEEDED') {
+      const choice = (output.choices || [])[0];
+      const content = choice && choice.message && choice.message.content || [];
+      const image = content.find((item) => item.image);
+      if (!image || !image.image) {
+        await markGenerationFailed(record, '百炼未返回生成图片');
+      } else {
+        await markGenerationSucceeded(record, image.image);
+      }
+      return getGenerationStatus(openid, jobId);
+    }
+    if (['FAILED', 'CANCELED', 'UNKNOWN'].includes(output.task_status)) {
+      await markGenerationFailed(record, providerMessage(detail, '百炼生成任务未能完成'));
+      return { jobId, status: 'failed', errorCode: 'GENERATION_FAILED', message: providerMessage(detail, '生成失败，请重试') };
+    }
+  }
+  if (!record.bailian_task_id && ['submitting', 'generating'].includes(record.status)) {
+    await markGenerationFailed(record, '该生成任务使用的旧服务已停用，请重新生成');
+    return { jobId, status: 'failed', errorCode: 'GENERATION_SERVICE_RETIRED', message: '该生成任务使用的旧服务已停用，请重新生成' };
+  }
   return { jobId, status: record.status || 'generating' };
 }
 
@@ -396,7 +523,7 @@ async function activatePaidOrder(orderId) {
       }
     });
     await transaction.collection('artworks').doc(latest.data.artwork_id).update({ data: { hd_unlock_status: 'unlocked' } });
-    await transaction.collection('entitlements').add({ data: entitlement });
+    if (product.paidBatchImageQuota) await transaction.collection('entitlements').add({ data: entitlement });
   });
   // 同一张首图的所有预览结果都属于本次电子作品套餐，不只解锁下单时点选的那一张。
   const seedArtwork = await db.collection('artworks').doc(order.data.artwork_id).get();
@@ -408,7 +535,7 @@ async function listOrders(openid) {
   const result = await db.collection('orders').where({ user_id: openid }).orderBy('created_at', 'desc').limit(50).get();
   const orders = await Promise.all(result.data.map(async (item) => {
     const uploads = item.status === 'paid' ? await db.collection('uploads').where({ owner_openid: openid, paid_order_id: item._id }).get() : { data: [] };
-    return { orderId: item._id, productId: item.product_id, productName: item.product_name, amount: item.amount_due, status: item.status, fulfillmentStatus: item.fulfillment_status, batchReady: item.status === 'paid', batchImageQuota: item.paid_batch_image_quota || 0, batchUploadedCount: uploads.data.length, postcardSelectionReady: item.status === 'paid' && item.product_id === 'postcard_batch_9' && uploads.data.length === 9 && uploads.data.every((upload) => (upload.paid_success_generation_count || 0) >= 1), createdAt: item.created_at };
+    return { orderId: item._id, productId: item.product_id, productName: item.product_name, amount: item.amount_due, status: item.status, fulfillmentStatus: item.fulfillment_status, batchReady: item.status === 'paid' && Boolean(item.paid_batch_image_quota), batchImageQuota: item.paid_batch_image_quota || 0, batchUploadedCount: uploads.data.length, postcardSelectionReady: item.status === 'paid' && item.product_id === 'postcard_batch_9' && uploads.data.length === 9 && uploads.data.every((upload) => (upload.paid_success_generation_count || 0) >= 1), createdAt: item.created_at };
   }));
   return { orders };
 }

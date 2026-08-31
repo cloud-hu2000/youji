@@ -4,6 +4,7 @@
   "private": true,
   "main": "index.js",
   "dependencies": {
+    "jimp": "^0.22.12",
     "wx-server-sdk": "latest"
   }
 }
