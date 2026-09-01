@@ -1,0 +1,11 @@
+<scroll-view class="legal-page" scroll-y="true">
+  <view class="legal-title">有迹定制隐私政策</view>
+  <view class="legal-date">生效日期：小程序正式上线之日</view>
+  <view class="legal-section"><view class="legal-heading">1. 运营者与联系方式</view><view>本小程序由杭州余杭结云网络工作室（个体工商户）运营。联系电话：19936075762；联系邮箱：cloudhu2000@gmail.com。本政策适用于中华人民共和国境内用户。</view></view>
+  <view class="legal-section"><view class="legal-heading">2. 我们处理的信息</view><view>为完成创作、下单和履约，我们会处理微信账号标识、经你授权取得的手机号、你上传的照片、生成作品、收货人姓名、电话和地址、订单及支付状态。付款由微信支付处理；我们不保存你的支付密码或银行卡信息。</view></view>
+  <view class="legal-section"><view class="legal-heading">3. 使用目的与保存期限</view><view>照片仅用于生成你选择的作品、展示水印预览、交付高清图和制作明信片。原图、预览图和高清图自上传或生成之日起保留 30 天后自动删除，除非法律法规要求另行保存。订单、售后和必要审计记录会按法定或争议处理所需期限保存。</view></view>
+  <view class="legal-section"><view class="legal-heading">4. 第三方处理</view><view>为生成作品，我们会将必要的图片和提示信息发送至阿里云百炼万相图像生成服务；该服务也会进行其提供的内容安全拦截。为履约，我们会将收件信息及印刷文件发送给实际处理订单的供应商。我们仅在完成相应服务所必需的范围内提供信息。</view></view>
+  <view class="legal-section"><view class="legal-heading">5. 你的权利</view><view>你可以在“我的作品”查看作品，也可以通过上述联系方式请求查询、更正、删除个人信息或撤回授权。删除已进入印刷、发货、退款或争议处理流程的订单信息，可能受到法律义务和实际履约状态限制。</view></view>
+  <view class="legal-section"><view class="legal-heading">6. 未成年人</view><view>如你未满 14 周岁，请在监护人同意和指导下使用本服务。我们不将你上传的照片用于广告宣传或模型训练。</view></view>
+  <view class="legal-section"><view class="legal-heading">7. 更新</view><view>如政策发生重大变更，我们将在小程序内以合理方式提示。继续使用服务即表示你已阅读并理解更新后的政策。</view></view>
+</scroll-view>

@@ -1,0 +1,2 @@
+.preview-shell { position: relative; display: flex; align-items: center; justify-content: center; height: 680rpx; margin-top: 28rpx; overflow: hidden; border-radius: 28rpx; background: #e4ddd4; }
+.preview-shell image { width: 100%; height: 100%; }

@@ -1,0 +1,26 @@
+<view class="page safe-bottom profile-page">
+  <view class="profile-hero">
+    <view class="profile-avatar">
+      <image class="profile-logo" src="{{brandLogo}}" mode="aspectFit" />
+    </view>
+    <view class="profile-copy"><view class="profile-name">欢迎来到有迹定制</view><view class="profile-desc">{{phoneBound ? '手机号已绑定，可开始免费创作' : '绑定手机号后即可开始免费创作'}}</view></view>
+    <view class="profile-arrow">›</view>
+  </view>
+  <view class="profile-status"><view class="status-dot"></view><view>{{phoneBound ? '账号已验证' : '需绑定手机号'}}</view></view>
+
+  <button wx:if="{{!phoneBound}}" class="phone-button" open-type="getPhoneNumber" bindgetphonenumber="getPhoneNumber">绑定手机号，开始创作</button>
+
+  <view class="profile-group">
+    <view class="profile-group-title">创作与作品</view>
+    <view class="profile-menu" bindtap="goOrders"><view class="menu-icon art-icon">✦</view><view class="menu-copy"><view>我的订单</view><text>查看支付、履约与售后状态</text></view><view class="profile-arrow">›</view></view>
+    <view class="menu-divider"></view>
+  </view>
+
+  <view class="profile-group">
+    <view class="profile-group-title">数据与隐私</view>
+    <view class="profile-menu compact" bindtap="goPrivacy"><view class="menu-copy"><view>隐私政策</view></view><view class="profile-arrow">›</view></view>
+    <view class="profile-menu compact" bindtap="goTerms"><view class="menu-copy"><view>用户服务协议</view></view><view class="profile-arrow">›</view></view>
+    <button class="clear-button" bindtap="clearLocalData">清除本地演示记录</button>
+  </view>
+  <view wx:if="{{operationsEnabled}}" class="profile-group"><view class="profile-group-title">运营</view><view class="profile-menu compact" bindtap="goAdmin"><view class="menu-copy"><view>运营订单列表</view><text>仅授权运营账号可访问</text></view><view class="profile-arrow">›</view></view></view>
+</view>

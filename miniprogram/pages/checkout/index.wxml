@@ -1,0 +1,13 @@
+<view class="page safe-bottom checkout-page" wx:if="{{artwork}}">
+  <view class="title">确认你的珍藏方式</view>
+  <view class="subtitle">{{plan.needsAddress ? '下单后由运营人员通过邮件或人工方式安排履约。' : (plan.productId === 'hd_download_pair' ? '付款后即可下载本次两张 2K 高清图。' : '付款后即可解锁高清图与 10 张新照片创作名额。')}}</view>
+  <view class="order-art"><image src="{{artwork.previewUrl}}" mode="aspectFill" /></view>
+  <view class="card product-card"><view class="product-name">{{plan.name}}</view><view class="product-meta">{{plan.description || (plan.needsAddress ? '10 张 10 × 15 cm 明信片 · 包邮' : '首个作品高清 + 10 张新照片创作名额')}}</view><view class="price">¥{{plan.price}}</view></view>
+  <view wx:if="{{plan.needsAddress}}" class="card address-card" bindtap="chooseAddress">
+    <view wx:if="{{address}}"><view class="address-name">{{address.userName}} {{address.telNumber}}</view><view class="address-detail">{{address.provinceName}}{{address.cityName}}{{address.countyName}}{{address.detailInfo}}</view></view>
+    <view wx:else class="address-empty">＋ 选择收货地址</view>
+    <view class="arrow">›</view>
+  </view>
+  <view class="checkout-note">{{plan.productId === 'hd_download_pair' ? '付款成功后，仅解锁本次同一照片的两次生成结果，均为 2K 高清无水印图。高清下载有效期为 30 天。' : ('付款成功后解锁本次所有作品的高清无水印图；你随后可上传 ' + (plan.needsAddress ? 9 : 10) + ' 张新照片继续创作，每张最多成功生成 2 次。高清下载有效期为 30 天。')}}</view>
+  <button class="primary-button" loading="{{submitting}}" disabled="{{submitting}}" bindtap="submitOrder">微信支付 ¥{{plan.price}}</button>
+</view>

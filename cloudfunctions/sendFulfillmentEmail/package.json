@@ -1,0 +1,11 @@
+{
+  "name": "youji-send-fulfillment-email",
+  "version": "1.0.0",
+  "private": true,
+  "main": "index.js",
+  "dependencies": {
+    "archiver": "^7.0.1",
+    "nodemailer": "^6.10.0",
+    "wx-server-sdk": "latest"
+  }
+}

@@ -1,0 +1,15 @@
+<view class="batch-results-page safe-bottom">
+  <view class="results-header">
+    <view class="title">本批作品</view>
+    <view class="subtitle">已为你生成 {{artworks.length}} 张作品，点击卡片查看详情。</view>
+  </view>
+
+  <view wx:if="{{!artworks.length}}" class="empty-results">暂时没有可查看的作品。</view>
+  <view wx:else class="artwork-grid">
+    <view wx:for="{{artworks}}" wx:key="generationKey" class="artwork-card" bindtap="openArtwork" data-key="{{item.generationKey}}">
+      <image class="artwork-cover" src="{{item.previewUrl}}" mode="aspectFill" />
+      <view class="artwork-name">{{item.displayName}} · 第{{item.generationNumber}}次</view>
+      <view class="artwork-style">{{item.styleName}}</view>
+    </view>
+  </view>
+</view>

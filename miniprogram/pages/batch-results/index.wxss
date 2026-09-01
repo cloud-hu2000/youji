@@ -1,0 +1,9 @@
+.batch-results-page { min-height: 100vh; padding: 40rpx 32rpx 64rpx; box-sizing: border-box; background: #f7f5fc; }
+.results-header .title { margin-top: 12rpx; color: #20202a; }
+.results-header .subtitle { margin-top: 13rpx; font-size: 24rpx; }
+.artwork-grid { display: flex; flex-wrap: wrap; gap: 22rpx; margin-top: 32rpx; }
+.artwork-card { width: calc((100vw - 86rpx) / 2); overflow: hidden; border-radius: 22rpx; background: #fff; box-shadow: 0 10rpx 24rpx rgba(49,39,58,.09); }
+.artwork-cover { display: block; width: 100%; height: 228rpx; background: #eee4d9; }
+.artwork-name { padding: 20rpx 18rpx 4rpx; overflow: hidden; color: #302b35; font-size: 27rpx; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.artwork-style { padding: 0 18rpx 20rpx; overflow: hidden; color: #857f8c; font-size: 23rpx; text-overflow: ellipsis; white-space: nowrap; }
+.empty-results { margin-top: 90rpx; color: #897e74; font-size: 28rpx; text-align: center; }

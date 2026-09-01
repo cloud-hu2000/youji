@@ -1,0 +1,59 @@
+<view class="page safe-bottom create-page">
+  <view class="create-head">
+    <view><view class="title">{{isPaidBatch ? '开始创作' : '定制你的回忆'}}</view><view class="subtitle">{{isPaidBatch ? '每张照片最多成功生成 2 次，所有成功作品均可高清下载。' : '上传一张照片，选择画风后可免费生成两次预览。'}}</view></view>
+    <view class="count-badge">{{images.length}}<text>/{{maxImages}}</text></view>
+  </view>
+
+  <view wx:if="{{!images.length}}" class="empty-upload" bindtap="chooseImages">
+    <view class="upload-plus">＋</view>
+    <view class="empty-upload-title">上传照片</view>
+    <view class="empty-upload-tip">{{isPaidBatch ? '本套餐可上传指定数量的新照片；每张有 2 次成功生成额度' : '首版一次上传 1 张；照片与作品将在 30 天后自动删除'}}</view>
+  </view>
+
+  <view wx:else class="image-list">
+    <view wx:for="{{images}}" wx:key="id" class="image-item">
+      <view class="source-thumbnail" catchtap="previewThumbnail" data-id="{{item.id}}">
+        <image wx:if="{{item.thumbnailPath}}" class="source-image" src="{{item.thumbnailPath}}" mode="aspectFill" />
+        <view wx:else class="source-image thumbnail-unavailable">缩略图</view>
+      </view>
+      <view class="image-info">
+        <view class="image-name-row"><view class="image-name">{{item.displayName}}</view><button wx:if="{{item.status === 'success'}}" class="regenerate-button" disabled="{{item.successCount >= 2 || generating}}" bindtap="openRegenerationSelector" data-id="{{item.id}}">重新生成</button></view>
+        <view wx:if="{{item.status === 'generating'}}" class="status generating">正在生成…</view>
+        <view wx:elif="{{item.status === 'failed'}}" class="status failed">{{item.errorMessage}}</view>
+        <view wx:if="{{item.results.length}}" class="result-list">
+          <view wx:for="{{item.results}}" wx:for-item="result" wx:key="generationKey" class="result-entry" catchtap="previewGenerationThumbnail" data-id="{{item.id}}" data-key="{{result.generationKey}}">
+            <image class="result-thumbnail" src="{{result.thumbnailPath || result.previewUrl}}" mode="aspectFill" />
+            <view class="result-copy"><view>第 {{index + 1}} 次生成</view><view class="result-style">{{result.styleName}}</view></view>
+            <view class="result-arrow">›</view>
+          </view>
+        </view>
+      </view>
+      <view wx:if="{{item.status === 'failed'}}" class="retry" catchtap="retryImage" data-id="{{item.id}}">重试</view>
+      <view wx:elif="{{item.status === 'ready' || item.status === 'failed'}}" class="remove" catchtap="removeImage" data-id="{{item.id}}">×</view>
+    </view>
+    <button wx:if="{{images.length < maxImages && !generating && !allGenerated}}" class="add-more" bindtap="chooseImages">＋ 上传照片</button>
+  </view>
+
+  <view wx:if="{{loadingStyles}}" class="loading-tip">正在准备画风…</view>
+  <view wx:if="{{!allGenerated}}" class="bottom-bar safe-bottom">
+    <view><view class="configured">已配置 {{configuredCount}} 张</view><view class="configured-tip">竖图 3:4，横图 4:3；均为 2K 生成</view></view>
+    <button class="generate-button" loading="{{generating}}" disabled="{{generating || !images.length || configuredCount !== images.length}}" bindtap="generateAll">开始生成</button>
+  </view>
+  <view wx:else class="bottom-bar safe-bottom">
+    <view><view class="configured">{{isPaidBatch ? '套餐作品已完成' : '本批作品已生成'}}</view><view class="configured-tip">{{isPaidBatch ? '10 张照片均已完成两次成功生成' : '可保留当前作品并开始下一批创作'}}</view></view>
+    <button wx:if="{{!isPaidBatch}}" class="generate-button" bindtap="startNewBatch">生成新的一批</button>
+    <button wx:else class="generate-button" disabled="true">创作额度已完成</button>
+  </view>
+
+  <canvas type="2d" id="thumbnailCanvas" class="thumbnail-canvas"></canvas>
+  <view wx:if="{{thumbnailPreviewPath}}" class="thumbnail-preview-mask" bindtap="closeThumbnailPreview">
+    <view class="thumbnail-preview-card" catchtap="noop"><image src="{{thumbnailPreviewPath}}" mode="aspectFit" /></view>
+  </view>
+  <view wx:if="{{previewingResult}}" class="thumbnail-preview-mask" bindtap="closeGenerationThumbnail">
+    <view class="thumbnail-preview-card result-preview-card" catchtap="noop">
+      <image src="{{previewingResult.thumbnailPath}}" mode="aspectFit" />
+      <view class="result-preview-copy">第 {{previewingResult.generationNumber}} 次生成 · {{previewingResult.styleName}}</view>
+      <button class="result-preview-button" catchtap="openGenerationResult" data-id="{{previewingResult.sourceImageId}}" data-key="{{previewingResult.generationKey}}">查看作品详情</button>
+    </view>
+  </view>
+</view>

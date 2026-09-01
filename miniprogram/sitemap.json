@@ -1,0 +1,5 @@
+{
+  "desc": "MVP sitemap",
+  "rules": [{ "action": "allow", "page": "*" }]
+}
+

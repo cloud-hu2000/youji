@@ -1,0 +1,13 @@
+<view class="page" wx:if="{{artwork}}">
+  <view class="title">{{artwork.styleName}}</view>
+  <view class="subtitle">这是带水印的低清预览；下单后可下载高清无水印图，也可选择实体明信片。</view>
+
+  <view class="preview-shell">
+    <image src="{{artwork.previewUrl}}" mode="aspectFit" />
+  </view>
+
+  <button wx:if="{{artwork.hdUrl}}" class="primary-button" bindtap="saveHdImage">保存高清无水印图</button>
+  <button wx:else class="primary-button" bindtap="openPricing">解锁高清图片或实体相片</button>
+  <button wx:if="{{canRegenerate}}" class="secondary-button" bindtap="regenerate">重新生成（剩余次数{{artwork.remainingGenerations}}次）</button>
+  <view class="notice" wx:if="{{artwork.isDemo}}">这是本地演示结果，也不代表真实的审核、扣次或支付状态。</view>
+</view>

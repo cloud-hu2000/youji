@@ -1,0 +1,38 @@
+<view class="pricing-page safe-bottom" wx:if="{{artwork}}">
+  <view class="hero-preview frame-scene {{frameMode === 'landscape' ? 'landscape-scene' : 'portrait-scene'}}">
+    <image class="mock-fallback-art {{frameMode === 'landscape' ? 'landscape-art' : 'portrait-art'}}" src="{{artwork.previewUrl}}" mode="aspectFill" />
+    <image class="frame-overlay" src="{{frameMode === 'landscape' ? frameAssets.frameLandscape : frameAssets.framePortrait}}" mode="scaleToFill" />
+    <canvas id="artwork-frame-canvas" type="2d" class="frame-canvas"></canvas>
+    <view class="preview-label">你的第一件作品</view>
+  </view>
+  <view class="pricing-header"><view class="title">这一刻，值得不止停在预览里</view><view class="subtitle">选择你想怎样把它留下来。</view></view>
+
+  <view class="plan-card {{selectedPlan === 'hd_download_pair' ? 'selected' : ''}}" data-plan="hd_download_pair" bindtap="choosePlan">
+    <view class="radio">{{selectedPlan === 'hd_download_pair' ? '✓' : ''}}</view>
+    <view class="plan-main"><view class="plan-title">本次双图 2K 高清下载</view><view class="plan-price">¥1.99</view></view>
+    <view class="plan-copy">把本次两次生成的作品高清无水印带走</view>
+    <view class="benefit"><text>✦</text> 包含本次同一照片的 2 张 2K 高清图</view>
+    <view class="benefit"><text>✦</text> 下载有效期 30 天</view>
+  </view>
+
+  <view class="plan-card {{selectedPlan === 'digital_batch_10' ? 'selected' : ''}}" data-plan="digital_batch_10" bindtap="choosePlan">
+    <view class="radio">{{selectedPlan === 'digital_batch_10' ? '✓' : ''}}</view>
+    <view class="plan-main"><view class="plan-title">解锁高清+10次新照片生成机会</view><view class="plan-price">¥19.90</view></view>
+    <view class="plan-copy">本次所有作品，高清无水印完整带走</view>
+    <view class="benefit"><text>✦</text> 额外赠送 10 张新照片名额+各2次生成机会</view>
+    <view class="benefit"><text>✦</text> 每张成功作品都可高清下载</view>
+  </view>
+
+  <view class="plan-card physical {{selectedPlan === 'postcard_batch_9' ? 'selected' : ''}}" data-plan="postcard_batch_9" bindtap="choosePlan">
+    <view class="popular">最受欢迎</view><view class="radio">{{selectedPlan === 'postcard_batch_9' ? '✓' : ''}}</view>
+    <view class="plan-main"><view class="plan-title">再加 ¥12，把这一刻寄到手上</view><view class="plan-price">¥31.90</view></view>
+    <view class="postcard-stack"><view class="postcard back"></view><view class="postcard middle"></view><view class="postcard front"><image src="{{artwork.previewUrl}}" mode="aspectFill" /></view></view>
+    <view class="plan-copy strong">本次作品 + 9 张新照片，组成 10 张不同明信片</view>
+    <view class="benefit"><text>✦</text> 10 张 10 × 15cm 覆哑膜 明信片</view>
+    <view class="benefit"><text>✦</text> 包邮</view>
+
+  </view>
+
+  <view class="rights">注：作品保留期限为30天，请尽快进行留存</view>
+  <button class="pricing-button" bindtap="continueToCheckout">{{plans[selectedPlan].button}}</button>
+</view>

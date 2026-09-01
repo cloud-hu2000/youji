@@ -1,0 +1,32 @@
+.home-page {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  min-height: 100vh;
+  padding-top: calc(64rpx + env(safe-area-inset-top));
+  padding-bottom: 0;
+}
+.home-nav { display: flex; align-items: center; padding: 10rpx 4rpx 30rpx; }
+.brand-copy { flex: 1; }
+.brand-logo { display: block; width: 184rpx; height: 70rpx; }
+.nav-avatar { padding: 12rpx 16rpx; border: 1rpx solid #d9cbbd; border-radius: 999rpx; color: #796e64; font-size: 22rpx; }
+.hero-card { position: relative; min-height: 520rpx; overflow: hidden; border-radius: 36rpx; background: #244b43; box-shadow: 0 24rpx 44rpx rgba(31, 77, 69, .2); }
+.hero-background { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .82; }
+.hero-overlay { position: absolute; inset: 0; background: linear-gradient(135deg, rgba(20, 56, 49, .92) 0%, rgba(29, 72, 62, .78) 34%, rgba(31, 74, 65, .42) 62%, rgba(18, 52, 45, .18) 100%); }
+.hero-copy { position: relative; z-index: 3; width: 61%; padding: 48rpx 0 0 42rpx; }
+.hero-title { color: #fffdf5; font-family: Georgia, "Songti SC", serif; font-size: 50rpx; font-weight: 700; line-height: 1.22; }
+.hero-text { margin-top: 18rpx; color: #e3eee5; font-size: 30rpx; line-height: 1.65; }
+.hero-action { display: inline-block; margin-top: 32rpx; padding: 17rpx 22rpx; border-radius: 999rpx; background: #fff6e6; color: #1f4d45; font-size: 25rpx; font-weight: 700; }
+.hero-action text { margin-left: 12rpx; font-size: 30rpx; }
+.portfolio-section { display: flex; flex: 1; flex-direction: column; min-height: 0; margin: 56rpx -32rpx 0; overflow: hidden; }
+.portfolio-head { margin: 0 32rpx 24rpx; }
+.portfolio-subtitle { margin-top: 8rpx; color: #95877a; font-size: 22rpx; }
+.portfolio-wall { display: flex; flex: 1; flex-direction: column; min-height: 0; gap: 16rpx; padding: 4rpx 0 0; }
+.portfolio-row { width: 100%; flex: 1; min-height: 0; overflow: hidden; }
+.portfolio-track { display: flex; width: max-content; height: 100%; padding: 0; }
+.portfolio-card { width: 532rpx; height: 100%; flex: 0 0 auto; overflow: hidden; border-radius: 28rpx 28rpx 0 0; background: transparent; }
+.portfolio-card image { width: 100%; height: 100%; }
+.scroll-left-large { animation: portfolio-scroll-left-large 68s linear infinite; }
+@keyframes portfolio-scroll-left-large { from { transform: translateX(0); } to { transform: translateX(-7124rpx); } }
+.section-head { display: flex; align-items: flex-end; justify-content: space-between; margin-top: 52rpx; }
+.home-section-title { margin-top: 8rpx; color: #244b43; font-family: Georgia, "Songti SC", serif; font-size: 38rpx; font-weight: 700; }
