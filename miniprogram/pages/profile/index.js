@@ -1,9 +1,17 @@
 const { clearDemoHistory, getUser, bindPhone } = require('../../services/generation');
 const { ENABLE_OPERATIONS_ENTRY } = require('../../config/env');
-const { brandLogo } = require('../../config/static-assets');
+const { resolveStaticAssets } = require('../../services/static-assets');
 
 Page({
-  data: { phoneBound: false, operationsEnabled: ENABLE_OPERATIONS_ENTRY, brandLogo },
+  data: { phoneBound: false, operationsEnabled: ENABLE_OPERATIONS_ENTRY, brandLogo: '' },
+  async onLoad() {
+    try {
+      const { brandLogo } = await resolveStaticAssets(['brandLogo']);
+      this.setData({ brandLogo });
+    } catch (error) {
+      console.error('个人页 Logo 加载失败', error);
+    }
+  },
   async onShow() {
     try {
       const user = await getUser();

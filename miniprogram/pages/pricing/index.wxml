@@ -1,7 +1,7 @@
 <view class="pricing-page safe-bottom" wx:if="{{artwork}}">
   <view class="hero-preview frame-scene {{frameMode === 'landscape' ? 'landscape-scene' : 'portrait-scene'}}">
     <image class="mock-fallback-art {{frameMode === 'landscape' ? 'landscape-art' : 'portrait-art'}}" src="{{artwork.previewUrl}}" mode="aspectFill" />
-    <image class="frame-overlay" src="{{frameMode === 'landscape' ? frameAssets.frameLandscape : frameAssets.framePortrait}}" mode="scaleToFill" />
+    <image wx:if="{{frameMode === 'landscape' ? frameAssets.frameLandscape : frameAssets.framePortrait}}" class="frame-overlay" src="{{frameMode === 'landscape' ? frameAssets.frameLandscape : frameAssets.framePortrait}}" mode="scaleToFill" />
     <canvas id="artwork-frame-canvas" type="2d" class="frame-canvas"></canvas>
     <view class="preview-label">你的第一件作品</view>
   </view>

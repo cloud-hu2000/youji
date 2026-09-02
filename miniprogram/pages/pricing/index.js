@@ -1,13 +1,13 @@
-const staticAssets = require('../../config/static-assets');
+const { resolveStaticAssets } = require('../../services/static-assets');
 
 const FRAME_MOCKS = {
   portrait: {
-    framePath: staticAssets.framePortrait,
+    frameAssetKey: 'framePortrait',
     // 根据原图中透明相片槽的四个角标定（左上、右上、右下、左下）。
     aperture: [[0.2822, 0.265], [0.7461, 0.2611], [0.7461, 0.7077], [0.2666, 0.7051]]
   },
   landscape: {
-    framePath: staticAssets.frameLandscape,
+    frameAssetKey: 'frameLandscape',
     // 横版相框右边和底边均有明显透视收缩；四角略向木框内侧延伸，避免透明槽露底。
     aperture: [[0.3275, 0.2119], [0.7682, 0.1973], [0.7422, 0.7539], [0.2897, 0.6895]]
   }
@@ -128,7 +128,7 @@ function drawArtworkInAperture(context, image, crop, quad) {
 Page({
   data: {
     artwork: null,
-    frameAssets: staticAssets,
+    frameAssets: {},
     frameMode: 'portrait',
     selectedPlan: 'hd_download_pair',
     plans: {
@@ -138,13 +138,20 @@ Page({
     }
   },
 
-  onLoad() {
+  async onLoad() {
     const artwork = getApp().globalData.lastArtwork;
     if (!artwork || !artwork.artworkId) {
       wx.navigateBack();
       return;
     }
-    this.setData({ artwork }, () => this.setFrameMode(artwork.previewUrl));
+    try {
+      const frameAssets = await resolveStaticAssets(['framePortrait', 'frameLandscape']);
+      this.setData({ artwork, frameAssets }, () => this.setFrameMode(artwork.previewUrl));
+    } catch (error) {
+      console.error('相框图片加载失败', error);
+      this.setData({ artwork });
+      wx.showToast({ title: '相框图片加载失败，请稍后重试', icon: 'none' });
+    }
   },
 
   onReady() {
@@ -165,6 +172,8 @@ Page({
   async renderFrameMock() {
     if (!this.data.artwork || !this.data.artwork.previewUrl) return;
     const mock = FRAME_MOCKS[this.data.frameMode];
+    const framePath = this.data.frameAssets[mock.frameAssetKey];
+    if (!framePath) return;
     const query = wx.createSelectorQuery().in(this);
     query.select('#artwork-frame-canvas').fields({ node: true, size: true });
     query.exec(async (results) => {
@@ -178,7 +187,7 @@ Page({
       try {
         const [artwork, frame] = await Promise.all([
           loadCanvasImage(canvas, this.data.artwork.previewUrl),
-          loadCanvasImage(canvas, mock.framePath)
+          loadCanvasImage(canvas, framePath)
         ]);
         const aperture = mock.aperture.map(([x, y]) => [x * canvas.width, y * canvas.height]);
         context.clearRect(0, 0, canvas.width, canvas.height);

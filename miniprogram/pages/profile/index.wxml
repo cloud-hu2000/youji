@@ -1,7 +1,7 @@
 <view class="page safe-bottom profile-page">
   <view class="profile-hero">
     <view class="profile-avatar">
-      <image class="profile-logo" src="{{brandLogo}}" mode="aspectFit" />
+      <image wx:if="{{brandLogo}}" class="profile-logo" src="{{brandLogo}}" mode="aspectFit" />
     </view>
     <view class="profile-copy"><view class="profile-name">欢迎来到有迹定制</view><view class="profile-desc">{{phoneBound ? '手机号已绑定，可开始免费创作' : '绑定手机号后即可开始免费创作'}}</view></view>
     <view class="profile-arrow">›</view>

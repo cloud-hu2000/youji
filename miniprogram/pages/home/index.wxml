@@ -1,13 +1,13 @@
 <view class="page safe-bottom home-page">
   <view class="home-nav">
     <view class="brand-copy">
-      <image class="brand-logo" src="{{brandLogo}}" mode="heightFix" />
+      <image wx:if="{{brandLogo}}" class="brand-logo" src="{{brandLogo}}" mode="heightFix" />
     </view>
     <view class="nav-avatar">内测</view>
   </view>
 
   <view class="hero-card">
-    <image class="hero-background" src="{{homeHero}}" mode="aspectFill" />
+    <image wx:if="{{homeHero}}" class="hero-background" src="{{homeHero}}" mode="aspectFill" />
     <view class="hero-overlay"></view>
     <view class="hero-copy">
       <view class="hero-title">把照片交给我们</view>

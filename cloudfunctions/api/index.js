@@ -17,6 +17,13 @@ const PRODUCTS = {
   postcard_batch_9: { amount: 3190, name: '实体纪念套装', needsAddress: true, fulfillmentMode: 'manual_or_email', paidBatchImageQuota: 9 }
 };
 const WANX_MODEL = 'wan2.7-image';
+// 首页和定价页使用的公开 UI 素材。文件保持私有读，由云函数按需签发短期访问链接。
+const STATIC_ASSETS = {
+  homeHero: 'cloud://cloud1-d2gyif1dgd2d9cd14.636c-cloud1-d2gyif1dgd2d9cd14-1302642200/travel-journal.png',
+  framePortrait: 'cloud://cloud1-d2gyif1dgd2d9cd14.636c-cloud1-d2gyif1dgd2d9cd14-1302642200/frame-portrait.png',
+  frameLandscape: 'cloud://cloud1-d2gyif1dgd2d9cd14.636c-cloud1-d2gyif1dgd2d9cd14-1302642200/frame-landscape.png',
+  brandLogo: 'cloud://cloud1-d2gyif1dgd2d9cd14.636c-cloud1-d2gyif1dgd2d9cd14-1302642200/youji-custom-logo.png'
+};
 
 // 提示词仅在受控服务端保存。上线后可在 styles 集合中维护同名字段覆盖这些默认值。
 const DEFAULT_STYLES = [
@@ -92,6 +99,25 @@ function wanxHeaders() {
 
 function isAdmin(openid) {
   return getConfig('ADMIN_OPENIDS').split(',').map((item) => item.trim()).filter(Boolean).includes(openid);
+}
+
+async function getStaticAssetUrls(assetKeys) {
+  const keys = Array.isArray(assetKeys) && assetKeys.length
+    ? assetKeys.filter((key) => Object.prototype.hasOwnProperty.call(STATIC_ASSETS, key))
+    : Object.keys(STATIC_ASSETS);
+  if (!keys.length) throw businessError('INVALID_STATIC_ASSET', '未指定有效的静态图片');
+  const response = await cloud.getTempFileURL({ fileList: keys.map((key) => STATIC_ASSETS[key]) });
+  const urls = (response.fileList || []).reduce((result, item) => {
+    if (item.fileID && item.tempFileURL) result[item.fileID] = item.tempFileURL;
+    return result;
+  }, {});
+  const assets = keys.reduce((result, key) => {
+    result[key] = urls[STATIC_ASSETS[key]] || '';
+    return result;
+  }, {});
+  const missing = Object.keys(assets).filter((key) => !assets[key]);
+  if (missing.length) throw businessError('STATIC_ASSET_UNAVAILABLE', `静态图片暂不可读取：${missing.join('、')}`);
+  return { assets };
 }
 
 async function ensureUser(openid) {
@@ -580,6 +606,7 @@ exports.main = async (event) => {
   const { OPENID } = cloud.getWXContext();
   try {
     switch (event.action) {
+      case 'getStaticAssetUrls': return getStaticAssetUrls(event.assetKeys);
       case 'getStyles': return { styles: await getStyles() };
       case 'getUser': { const user = await ensureUser(OPENID); return { phoneBound: Boolean(user.phone_bound_at), trialRemaining: Math.max(0, (user.trial_quota || TRIAL_QUOTA) - (user.trial_success_count || 0) - (user.trial_reserved_count || 0)) }; }
       case 'bindPhone': {
